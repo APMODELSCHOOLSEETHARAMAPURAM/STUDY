@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morning & Evening Study Timetable</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #3498db;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .selector-group {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+        
+        .info-panel {
+            flex: 2;
+            min-width: 300px;
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .info-panel h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .results-container {
+            padding: 20px;
+            min-height: 400px;
+        }
+        
+        .results-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .results-header h2 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+        }
+        
+        .study-time-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #9b59b6;
+            margin-bottom: 20px;
+        }
+        
+        .study-time-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .study-time-period {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .study-classes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .study-class-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .study-class-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .study-class-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+        
+        .study-subject {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .study-teacher {
+            color: #7f8c8d;
+        }
+        
+        .current-time {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .no-results h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .selector-group, .info-panel {
+                width: 100%;
+            }
+            
+            .study-classes {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Morning & Evening Study Timetable</h1>
+            <p class="subtitle">Find Study Teachers for 10th Class, I Year & II Year</p>
+        </header>
+        
+        <div class="controls">
+            <div class="selector-group">
+                <label for="studyDaySelect">Select Day:</label>
+                <select id="studyDaySelect">
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                </select>
+            </div>
+            
+            <div class="info-panel">
+                <h3>📚 Study Timings</h3>
+                <p>Morning: 08:00 AM to 09:00 AM</p>
+                <p>Evening: 04:00 PM to 05:00 PM</p>
+                <div class="current-time" id="studyTimeDisplay"></div>
+            </div>
+        </div>
+        
+        <div class="results-container">
+            <div id="studyResults">
+                <div class="no-results">
+                    <h3>Select a day to view Morning & Evening Study schedule</h3>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>School Study Timetable System &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const studyDaySelect = document.getElementById('studyDaySelect');
+            const studyResults = document.getElementById('studyResults');
+            const studyTimeDisplay = document.getElementById('studyTimeDisplay');
+            
+            // Study times
+            const studyTimes = {
+                "morning": { start: "08:00", end: "09:00", name: "Morning Study" },
+                "evening": { start: "16:00", end: "17:00", name: "Evening Study" }
+            };
+            
+            // Morning & Evening Study Data - Same teachers for both sessions
+            const studyData = {
+                "Monday": {
+                    "10th": { subject: "SCIENCE", teacher: "SRILAKSHMI MADAM/SRI HARI SIR/SANTHI MADAM" },
+                    "I MPC": { subject: "MATHS", teacher: "PARVATHI MADAM" },
+                    "I BPC": { subject: "BIOLOGY", teacher: "SANTHI MADAM" },
+                    "I CEC": { subject: "CIVICS", teacher: "FAREEDH SIR" },
+                    "I MEC": { subject: "MATHS", teacher: "PARVATHI MADAM" },
+                    "2 MPC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "2 BPC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "2 CEC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "2 MEC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" }
+                },
+                "Tuesday": {
+                    "10th": { subject: "HINDI", teacher: "MADHAVI MADAM" },
+                    "I MPC": { subject: "PHYSICS", teacher: "SRIHARI SIR" },
+                    "I BPC": { subject: "PHYSICS", teacher: "SRIHARI SIR" },
+                    "I CEC": { subject: "ECONOMICS", teacher: "SANDHANI SIR" },
+                    "I MEC": { subject: "ECONOMICS", teacher: "SANDHANI SIR" },
+                    "2 MPC": { subject: "CHEMISTRY", teacher: "SRI LAKSHMI MADAM" },
+                    "2 BPC": { subject: "CHEMISTRY", teacher: "SRI LAKSHMI MADAM" },
+                    "2 CEC": { subject: "COMMERCE", teacher: "DORASANAIAH SIR" },
+                    "2 MEC": { subject: "COMMERCE", teacher: "DORASANAIAH SIR" }
+                },
+                "Wednesday": {
+                    "10th": { subject: "MATHS", teacher: "YERRAIAH SIR" },
+                    "I MPC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "I BPC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "I CEC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "I MEC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "2 MPC": { subject: "MATHS 2A", teacher: "YERRAIAH SIR" },
+                    "2 BPC": { subject: "BOTANY", teacher: "SANTHI MADAM" },
+                    "2 CEC": { subject: "CIVICS", teacher: "FAREEDH SIR" },
+                    "2 MEC": { subject: "MATHS 2A", teacher: "YERRAIAH SIR" }
+                },
+                "Thursday": {
+                    "10th": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "I MPC": { subject: "MATHS", teacher: "PARVATHI MADAM" },
+                    "I BPC": { subject: "BIOLOGY", teacher: "SANTHI MADAM" },
+                    "I CEC": { subject: "CIV/COMM/ECO", teacher: "VARIOUS TEACHERS" },
+                    "I MEC": { subject: "MATHS", teacher: "PARVATHI MADAM" },
+                    "2 MPC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "2 BPC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "2 CEC": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "2 MEC": { subject: "TELUGU", teacher: "LAVANYA MADAM" }
+                },
+                "Friday": {
+                    "10th": { subject: "SOCIAL", teacher: "FAREEDH SIR" },
+                    "I MPC": { subject: "CHEMISTRY", teacher: "SRI LAKSHMI MADAM" },
+                    "I BPC": { subject: "CHEMISTRY", teacher: "SRI LAKSHMI MADAM" },
+                    "I CEC": { subject: "COMMERCE", teacher: "DORASANAIAH SIR" },
+                    "I MEC": { subject: "COMMERCE", teacher: "DORASANAIAH SIR" },
+                    "2 MPC": { subject: "PHYSICS", teacher: "SRI HARI SIR" },
+                    "2 BPC": { subject: "PHYSICS", teacher: "SRI HARI SIR" },
+                    "2 CEC": { subject: "ECONOMICS", teacher: "SANDHANI SIR" },
+                    "2 MEC": { subject: "ECONOMICS", teacher: "SANDHANI SIR" }
+                },
+                "Saturday": {
+                    "10th": { subject: "TELUGU", teacher: "LAVANYA MADAM" },
+                    "I MPC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "I BPC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "I CEC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "I MEC": { subject: "ENGLISH", teacher: "SANDHYA MADAM" },
+                    "2 MPC": { subject: "MATHS 2B", teacher: "PARVATHI MADAM" },
+                    "2 BPC": { subject: "ZOOLOGY", teacher: "SANTHI MADAM" },
+                    "2 CEC": { subject: "CIV/COMM/ECO", teacher: "VARIOUS TEACHERS" },
+                    "2 MEC": { subject: "MATHS 2B", teacher: "PARVATHI MADAM" }
+                }
+            };
+            
+            // Update current time display
+            function updateCurrentTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-IN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true 
+                });
+                studyTimeDisplay.textContent = `Current Time: ${timeString}`;
+            }
+            
+            // Update time every second
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            // Function to generate Morning & Evening Study results
+            function generateStudyResults(day) {
+                const dayData = studyData[day];
+                
+                let html = `<div class="results-header">
+                    <h2>Morning & Evening Study - ${day}</h2>
+                </div>`;
+                
+                if (dayData) {
+                    // Single card showing both morning and evening study with same teachers
+                    html += `<div class="study-time-card">
+                        <div class="study-time-title">Study Hours (Morning & Evening)</div>
+                        <div class="study-time-period">Morning: ${studyTimes.morning.start} to ${studyTimes.morning.end} | Evening: ${studyTimes.evening.start} to ${studyTimes.evening.end}</div>
+                        <div class="study-classes">`;
+                    
+                    // 10th Class
+                    if (dayData["10th"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">10th Class</div>
+                            <div class="study-subject">${dayData["10th"].subject}</div>
+                            <div class="study-teacher">${dayData["10th"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    // I Year Classes
+                    if (dayData["I MPC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">I MPC</div>
+                            <div class="study-subject">${dayData["I MPC"].subject}</div>
+                            <div class="study-teacher">${dayData["I MPC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    if (dayData["I BPC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">I BPC</div>
+                            <div class="study-subject">${dayData["I BPC"].subject}</div>
+                            <div class="study-teacher">${dayData["I BPC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    if (dayData["I CEC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">I CEC</div>
+                            <div class="study-subject">${dayData["I CEC"].subject}</div>
+                            <div class="study-teacher">${dayData["I CEC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    if (dayData["I MEC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">I MEC</div>
+                            <div class="study-subject">${dayData["I MEC"].subject}</div>
+                            <div class="study-teacher">${dayData["I MEC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    // 2nd Year Classes
+                    if (dayData["2 MPC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">2 MPC</div>
+                            <div class="study-subject">${dayData["2 MPC"].subject}</div>
+                            <div class="study-teacher">${dayData["2 MPC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    if (dayData["2 BPC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">2 BPC</div>
+                            <div class="study-subject">${dayData["2 BPC"].subject}</div>
+                            <div class="study-teacher">${dayData["2 BPC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    if (dayData["2 CEC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">2 CEC</div>
+                            <div class="study-subject">${dayData["2 CEC"].subject}</div>
+                            <div class="study-teacher">${dayData["2 CEC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    if (dayData["2 MEC"]) {
+                        html += `<div class="study-class-card">
+                            <div class="study-class-name">2 MEC</div>
+                            <div class="study-subject">${dayData["2 MEC"].subject}</div>
+                            <div class="study-teacher">${dayData["2 MEC"].teacher}</div>
+                        </div>`;
+                    }
+                    
+                    html += `</div></div>`;
+                } else {
+                    html += `<div class="no-results"><h3>No study schedule found for this day</h3></div>`;
+                }
+                
+                return html;
+            }
+            
+            // Event listener for day selection
+            studyDaySelect.addEventListener('change', updateStudyResults);
+            
+            function updateStudyResults() {
+                const selectedDay = studyDaySelect.value;
+                studyResults.innerHTML = generateStudyResults(selectedDay);
+            }
+            
+            // Initialize display with Monday
+            updateStudyResults();
+        });
+    </script>
+</body>
+</html>
